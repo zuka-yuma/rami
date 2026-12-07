@@ -6,3 +6,18 @@ dist
 server/cookies.txt
 *.pem
 .DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+
+# 秘密鍵(公開鍵 .pub は対象外)
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*_rsa
+*_ecdsa
+*_ed25519
+*.key
