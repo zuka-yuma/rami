@@ -38,15 +38,23 @@ resource "aws_key_pair" "main" {
   public_key = file("~/.ssh/rami_ed25519.pub")
 }
 
-resource "aws_security_group" "ssh" {
-  name = "rami-ssh"
-  description = "Allow SSH"
+resource "aws_security_group" "main" {
+  name = "rami-security"
+  description = "Inbound SSH and Kubernetes API for the rami k8s host"
 
   ingress {
     description = "SSH ingress"
     from_port = 22
     to_port = 22
     cidr_blocks = var.ssh_allowed_cidrs
+    protocol = "tcp"
+  }
+
+  ingress {
+    description = "k8s api"
+    from_port = 6443
+    to_port = 6443
+    cidr_blocks = var.k8s_api_allowed_cidrs
     protocol = "tcp"
   }
 
@@ -64,7 +72,7 @@ resource "aws_instance" "ec2" {
   associate_public_ip_address = true
 
   vpc_security_group_ids = [
-    aws_security_group.ssh.id
+    aws_security_group.main.id
   ]
 
   key_name = aws_key_pair.main.key_name
