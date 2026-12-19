@@ -1,0 +1,52 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: cilium-gateway
+  annotations:
+    argocd.argoproj.io/sync-wave: "30"
+    cert-manager.io/cluster-issuer: cloudflare-prod
+spec:
+  gatewayClassName: cilium
+  listeners:
+    - name: rami-https
+      hostname: rami.lozikax.com
+      port: 443
+      protocol: HTTPS
+      allowedRoutes:
+        namespaces:
+          from: Same
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: tls-k8s-secret
+            kind: Secret
+
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: http-app-1
+  annotations:
+    argocd.argoproj.io/sync-wave: "40"
+spec:
+  parentRefs:
+    - name: cilium-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:
+        - name: server
+          port: 3001
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /mcp
+      backendRefs:
+        - name: server
+          port: 3001
+    - matches:
+        - path:
+            type: Exact
+            value: /api/auth/register
