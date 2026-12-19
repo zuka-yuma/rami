@@ -93,6 +93,12 @@ resource "aws_instance" "ec2" {
   tags = {
     Name = "rami-k8s"
   }
+
+  lifecycle {
+    ignore_changes = [
+      ami,
+    ]
+  }
 }
 
 resource "aws_eip" "main" {
