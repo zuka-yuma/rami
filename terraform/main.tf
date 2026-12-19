@@ -58,6 +58,14 @@ resource "aws_security_group" "main" {
     protocol = "tcp"
   }
 
+  ingress {
+    description = "public HTTPS for the rami gateway"
+    from_port = 443
+    to_port = 443
+    cidr_blocks = ["0.0.0.0/0"]
+    protocol = "tcp"
+  }
+
   egress {
     from_port = 0
     to_port = 0
@@ -84,6 +92,12 @@ resource "aws_instance" "ec2" {
 
   tags = {
     Name = "rami-k8s"
+  }
+
+  lifecycle {
+    ignore_changes = [
+      ami,
+    ]
   }
 }
 
