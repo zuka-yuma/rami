@@ -22,3 +22,4 @@ id_ed25519
 *_ed25519
 *.key
 terraform/kubeadm-config.yaml
+infra
