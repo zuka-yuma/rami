@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: server
-          image: ghcr.io/zuka-yuma/rami-server:1.2.0
+          image: ghcr.io/zuka-yuma/rami-server:1.3.0
           envFrom:
             - configMapRef:
                 name: rami-config
@@ -72,6 +72,52 @@ spec:
             httpGet:
               path: /api/health
               port: server-port
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client
+  labels:
+    app: client
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: client
+  template:
+    metadata:
+      labels:
+        app: client
+    spec:
+      containers:
+        - name: client
+          image: ghcr.io/zuka-yuma/rami-client:1.3.0
+          ports:
+            - containerPort: 80
+              name: client-port
+          readinessProbe:
+            httpGet:
+              path: /
+              port: client-port
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 3
+            successThreshold: 1
+          livenessProbe:
+            httpGet:
+              path: /
+              port: client-port
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
