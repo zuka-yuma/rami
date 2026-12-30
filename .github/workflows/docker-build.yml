@@ -17,8 +17,13 @@ jobs:
         include:
           - stage: runner
             tag-name: rami-server
+            context: server
           - stage: builder
             tag-name: rami-migrate
+            context: server
+          - stage: runner
+            tag-name: rami-client
+            context: client
 
     steps:
     - name: Checkout code
@@ -45,13 +50,15 @@ jobs:
     - name: Build and push
       uses: docker/build-push-action@v7
       with:
-        context: server
+        context: ${{ matrix.context }}
         target: ${{ matrix.stage }}
         push: true
         tags: ${{ steps.meta.outputs.tags }}
         platforms: linux/amd64
         cache-from: type=gha,scope=amd-${{ matrix.tag-name }}
         cache-to: type=gha,scope=amd-${{ matrix.tag-name }},mode=max
+        build-args: |
+          VITE_SENTRY_DSN=${{ secrets.VITE_SENTRY_DSN }}
 
   Image-build-arm:
     runs-on: ubuntu-24.04-arm
@@ -64,8 +71,13 @@ jobs:
         include:
           - stage: runner
             tag-name: rami-server
+            context: server
           - stage: builder
             tag-name: rami-migrate
+            context: server
+          - stage: runner
+            tag-name: rami-client
+            context: client
 
     steps:
     - name: Checkout code
@@ -92,13 +104,15 @@ jobs:
     - name: Build and push
       uses: docker/build-push-action@v7
       with:
-        context: server
+        context: ${{ matrix.context }}
         target: ${{ matrix.stage }}
         push: true
         tags: ${{ steps.meta.outputs.tags }}
         platforms: linux/arm64
         cache-from: type=gha,scope=arm-${{ matrix.tag-name }}
         cache-to: type=gha,scope=arm-${{ matrix.tag-name }},mode=max
+        build-args: |
+          VITE_SENTRY_DSN=${{ secrets.VITE_SENTRY_DSN }}
 
   Image-merge:
     needs:
@@ -111,7 +125,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tag-name: [ rami-server, rami-migrate ]
+        tag-name: [ rami-server, rami-migrate, rami-client ]
 
     steps:
       - name: Login to GitHub Container Registry
